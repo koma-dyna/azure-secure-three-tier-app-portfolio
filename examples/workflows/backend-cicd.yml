@@ -1,0 +1,132 @@
+
+name: Backend CI/CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-cicd.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-cicd.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AZURE_RESOURCE_GROUP: rg-lab02-dev
+  AZURE_WEBAPP_NAME: app-lab02-backend-1e32d390
+
+jobs:
+  build:
+    name: Validate and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install -r backend/requirements-dev.txt
+          pip check
+
+      - name: Validate Python syntax
+        run: python -m compileall backend
+
+      - name: Application smoke test
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          from main import app
+          from fastapi.testclient import TestClient
+
+          client = TestClient(app)
+          response = client.get("/health")
+
+          assert response.status_code == 200
+          assert response.json()["status"] == "healthy"
+
+          print("Application smoke test passed")
+          PY
+
+      - name: Create deployment package
+        working-directory: backend
+        run: |
+          zip ../backend.zip \
+            main.py \
+            database.py \
+            requirements.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: backend-package
+          path: backend.zip
+          retention-days: 7
+
+  deploy:
+    name: Private Azure Deployment
+    needs: build
+
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+    runs-on: [self-hosted, linux, x64, lab02-deploy]
+    timeout-minutes: 30
+
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: backend-package
+          path: deployment
+
+      - name: Azure authentication
+        run: az login --identity --output none
+
+      - name: Deploy backend
+        run: |
+          az webapp deploy \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --name "$AZURE_WEBAPP_NAME" \
+            --src-path deployment/backend.zip \
+            --type zip \
+            --track-status true \
+            --timeout 900000
+
+      - name: Integration smoke tests
+        run: |
+          BACKEND="https://${AZURE_WEBAPP_NAME}.azurewebsites.net"
+
+          curl --fail --retry 12 --retry-delay 10 \
+            --retry-all-errors --max-time 30 "$BACKEND/health"
+
+          curl --fail --retry 12 --retry-delay 10 \
+            --retry-all-errors --max-time 30 "$BACKEND/ready"
+
+          curl --fail --max-time 30 "$BACKEND/assets"
+
+      - name: Azure logout
+        if: always()
+        run: az logout

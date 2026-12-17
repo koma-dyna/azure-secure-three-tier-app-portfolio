@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlpenTech Asset Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #172033;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        section {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        input, select, button {
+            padding: 12px;
+            margin: 5px;
+        }
+
+        button {
+            background: #0078d4;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>AlpenTech</h1>
+    <p>IT Asset Management System</p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <section>
+        <h2>Asset Inventory</h2>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Device</th>
+                <th>Category</th>
+                <th>Status</th>
+            </tr>
+
+            {% for asset in assets %}
+            <tr>
+                <td>{{ asset.id }}</td>
+                <td>{{ asset.name }}</td>
+                <td>{{ asset.category }}</td>
+                <td>{{ asset.status }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section>
+        <h2>Add Asset</h2>
+
+        <form action="/add" method="POST">
+            <input name="name" placeholder="Device name" required>
+
+            <select name="category">
+                <option>Laptop</option>
+                <option>Server</option>
+                <option>Network</option>
+                <option>Other</option>
+            </select>
+
+            <select name="status">
+                <option>active</option>
+                <option>maintenance</option>
+                <option>retired</option>
+            </select>
+
+            <button type="submit">Add Asset</button>
+        </form>
+    </section>
+</body>
+</html>

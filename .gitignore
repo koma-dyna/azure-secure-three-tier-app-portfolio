@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfplan
+*.tfvars
+!example.tfvars
+crash.log
+crash.*.log
+
+# Local databases
+*.db
+*.sqlite3
+
+# Build artifacts
+dist/
+build/
+*.zip
