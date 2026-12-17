@@ -28,3 +28,7 @@ variable "management_ssh_public_key" {
   description = "SSH public key for the management VM"
   type        = string
 }
+variable "frontend_client_id" {
+  description = "Microsoft Entra application client ID"
+  type        = string
+}

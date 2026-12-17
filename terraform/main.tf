@@ -64,18 +64,18 @@ resource "azurerm_linux_web_app" "application" {
       excluded_paths = ["/health"]
 
       active_directory_v2 {
-        client_id = "219ad7a1-d806-4e80-b4a1-2f862e05c039"
+        client_id = var.frontend_client_id
 
         tenant_auth_endpoint = "https://sts.windows.net/${data.azurerm_client_config.current.tenant_id}/v2.0"
 
         client_secret_setting_name = "MICROSOFT_PROVIDER_AUTHENTICATION_SECRET"
 
         allowed_audiences = [
-          "api://219ad7a1-d806-4e80-b4a1-2f862e05c039"
+          "api://${var.frontend_client_id}"
         ]
 
         allowed_applications = [
-          "219ad7a1-d806-4e80-b4a1-2f862e05c039"
+          var.frontend_client_id
         ]
       }
 

@@ -1,4 +1,4 @@
-# Azure Secure Three-Tier Application
+﻿# Azure Secure Three-Tier Application
 
 **LAB02 | Cloud & DevOps Engineering Portfolio**
 
@@ -61,7 +61,7 @@ The application, deployment pipeline and telemetry were exercised during impleme
 backend/              FastAPI application and SQL connection layer
 frontend/             Flask application and HTML template
 terraform/            Infrastructure and remote state configuration
-.github/workflows/    Backend CI/CD workflow
+examples/workflows/    Backend CI/CD workflow
 docs/                 Architecture, security, CI/CD and operating notes
 ```
 
@@ -78,3 +78,16 @@ docs/                 Architecture, security, CI/CD and operating notes
 An Azure subscription, the LAB01 hub and remote state infrastructure are prerequisites. Set environment-specific Terraform variables, establish the Entra application registration and its secret, bootstrap SQL schema/permissions, deploy the frontend and register a private runner before using the backend workflow. See the operations guide. The current repository is an operational private repository; a public portfolio export must be sanitized separately.
 
 The design intentionally uses a single application region and a shared App Service plan. Frontend deployment, SQL schema bootstrap, runner registration and Entra registration lifecycle are not fully automated. Azure services incur costs while provisioned; review and remove temporary administration components when not required.
+
+
+## Portfolio Edition
+
+This repository is a public portfolio snapshot.
+
+Azure deployment workflows are provided as inactive examples
+under examples/workflows.
+
+Before deploying, configure your own Azure subscription,
+remote state storage, identities and environment variables.
+Replace REPLACE_WITH_STORAGE_ACCOUNT in backend.tf.
+

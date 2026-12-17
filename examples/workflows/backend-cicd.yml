@@ -1,4 +1,4 @@
-
+﻿
 name: Backend CI/CD
 
 on:
@@ -26,8 +26,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AZURE_RESOURCE_GROUP: rg-lab02-dev
-  AZURE_WEBAPP_NAME: app-lab02-backend-1e32d390
+  AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+  AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
 
 jobs:
   build:
@@ -130,3 +130,4 @@ jobs:
       - name: Azure logout
         if: always()
         run: az logout
+
