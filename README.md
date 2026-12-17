@@ -1,4 +1,4 @@
-﻿# Azure Secure Three-Tier Application
+# Azure Secure Three-Tier Application
 
 **LAB02 | Cloud & DevOps Engineering Portfolio**
 
@@ -90,4 +90,3 @@ under examples/workflows.
 Before deploying, configure your own Azure subscription,
 remote state storage, identities and environment variables.
 Replace REPLACE_WITH_STORAGE_ACCOUNT in backend.tf.
-
